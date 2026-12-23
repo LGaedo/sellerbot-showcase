@@ -17,7 +17,7 @@ SellerBot is a working pilot for small retailers. A shopper can find products, c
 
 ### Architecture at a glance
 
-[Open diagram without overlay controls (SVG)](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-en.svg)
+[View diagram](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-en.svg)
 
 Blue: agents · Green: RAG and tools · Purple: backend and data · Amber: evals
 
@@ -103,7 +103,7 @@ SellerBot es un piloto funcional para pequeños comercios. Un cliente puede busc
 
 ### Arquitectura
 
-[Ver diagrama sin controles encima (SVG)](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-es.svg)
+[Ver diagrama](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-es.svg)
 
 Azul: agentes · Verde: RAG y herramientas · Morado: backend y datos · Ámbar: evaluaciones
 
