@@ -8,13 +8,22 @@ SellerBot is a working pilot for small retailers. A shopper can find products, c
 
 **Status:** End-to-end purchase flows have been tested in a local pilot with a real OpenAI model and a PostgreSQL test database. This is not a production deployment. This repository contains public documentation only; the implementation and prompts remain private.
 
-## Architecture at a glance
+## AI stack and agent flow
+
+- **LLM and runtime:** An OpenAI language model runs the Seller Planner through the OpenAI Agents SDK. The backend supplies versioned instructions and the current conversation state: the message, cart and pending choices.
+- **Tool calling and catalog RAG:** The Planner can call catalog and stock tools. Hybrid catalog retrieval finds candidates using lexical and catalog signals, with vector retrieval where configured. The model uses the retrieved evidence rather than memorizing a store's products. Catalog matches do not by themselves authorize a cart change.
+- **Agent roles and safeguards:** Seller Planner interprets and proposes; Guardian reviews the response when required. Carrier is deterministic code that checks proposed changes. The backend controls pricing, stock, confirmation and order persistence.
+- **AI evaluation:** Conversations are tested with a live model, then checked against actual cart and order state in PostgreSQL. The tests measure behavior, not exact wording.
+
+### Architecture at a glance
 
 ```mermaid
 flowchart LR
     C["Shopper"] --> O["FastAPI · conversation orchestrator"]
-    O -->|"Message, current cart and pending choices"| P["Seller Planner · interprets and proposes"]
-    P <-->|"Search tools"| T["Catalog and inventory"]
+    O -->|"Message, current cart and pending choices"| P["Seller Planner · OpenAI LLM + Agents SDK"]
+    P <-->|"SDK tool calls and results"| T["Catalog and stock tools"]
+    T --> H["Hybrid retrieval · catalog RAG"]
+    H --> D
     P -->|"Proposed action"| V["Carrier and backend · validate commercial rules"]
     T --> D[("PostgreSQL")]
     V -->|"Read or write only as permitted"| D
@@ -70,13 +79,22 @@ SellerBot es un piloto funcional para pequeños comercios. Un cliente puede busc
 
 **Estado:** Probé recorridos de compra de punta a punta en un piloto local, con un modelo de OpenAI y una base PostgreSQL de pruebas. No es un despliegue en producción. Este repositorio solo contiene documentación pública; la implementación y los prompts son privados.
 
-## Arquitectura
+## Stack de IA y flujo de agentes
+
+- **LLM y ejecución:** Un modelo de lenguaje de OpenAI ejecuta el Seller Planner mediante OpenAI Agents SDK. El backend le pasa instrucciones versionadas y el estado del turno: mensaje, carrito y opciones pendientes.
+- **Herramientas y RAG de catálogo:** Planner puede consultar catálogo y stock. La recuperación híbrida encuentra candidatos usando coincidencias de texto y datos del catálogo, con búsqueda vectorial cuando está configurada. El modelo usa los resultados; no tiene que memorizar los productos de la tienda. Encontrar un producto no autoriza por sí solo un cambio al carrito.
+- **Agentes y controles:** Seller Planner interpreta y propone; Guardian revisa la respuesta cuando corresponde. Carrier es código determinista que valida las propuestas. El backend controla precios, stock, confirmación y guardado del pedido.
+- **Evaluación de IA:** Las conversaciones se prueban con un modelo real y se comprueba el estado del carrito y del pedido en PostgreSQL. Se evalúa el comportamiento, no una frase exacta.
+
+### Arquitectura
 
 ```mermaid
 flowchart LR
     C["Cliente"] --> O["FastAPI · orquestador de la conversación"]
-    O -->|"Mensaje, carrito y opciones pendientes"| P["Seller Planner · interpreta y propone"]
-    P <-->|"Herramientas de búsqueda"| T["Catálogo e inventario"]
+    O -->|"Mensaje, carrito y opciones pendientes"| P["Seller Planner · LLM de OpenAI + Agents SDK"]
+    P <-->|"Llamadas del SDK y resultados"| T["Herramientas de catálogo y stock"]
+    T --> H["Recuperación híbrida · RAG de catálogo"]
+    H --> D
     P -->|"Acción propuesta"| V["Carrier y backend · validan reglas de venta"]
     T --> D[("PostgreSQL")]
     V -->|"Lectura o escritura según corresponda"| D
