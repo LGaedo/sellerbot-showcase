@@ -17,21 +17,36 @@ SellerBot is a working pilot for small retailers. A shopper can find products, c
 
 ### Architecture at a glance
 
+[Open diagram without overlay controls (SVG)](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-en.svg)
+
+Blue: agents · Green: RAG and tools · Purple: backend and data · Amber: evals
+
 ```mermaid
-flowchart LR
+flowchart TB
     C["Shopper"] --> O["FastAPI · conversation orchestrator"]
     O -->|"Message, current cart and pending choices"| P["Seller Planner · OpenAI LLM + Agents SDK"]
     P <-->|"SDK tool calls and results"| T["Catalog and stock tools"]
     T --> H["Hybrid retrieval · catalog RAG"]
-    H --> D
+    H --> D[("PostgreSQL")]
     P -->|"Proposed action"| V["Carrier and backend · validate commercial rules"]
-    T --> D[("PostgreSQL")]
+    T --> D
     V -->|"Read or write only as permitted"| D
     V --> R["Assemble response from verified data"]
     R -->|"When review is needed"| G["Guardian · checks the response"]
     G -->|"Accept or request correction"| O
     R -->|"When no review is needed"| O
     O -->|"Reply"| C
+    E["Evals · live-model conversations"] -.->|"Check cart and order state"| D
+    classDef agent fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:2px
+    classDef rag fill:#dcfce7,stroke:#15803d,color:#0f172a,stroke-width:2px
+    classDef evals fill:#fef3c7,stroke:#a16207,color:#0f172a,stroke-width:2px
+    classDef backend fill:#ede9fe,stroke:#6d28d9,color:#0f172a,stroke-width:2px
+    classDef edge fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-width:2px
+    class P,G agent
+    class T,H rag
+    class E evals
+    class V,D backend
+    class C,O,R edge
 ```
 
 The Planner interprets the customer's intent. Guardian is a conditional reviewer, not a second checkout agent. Carrier is deterministic backend code, not a model. The backend owns the cart and is the only layer that can persist an order.
@@ -88,21 +103,36 @@ SellerBot es un piloto funcional para pequeños comercios. Un cliente puede busc
 
 ### Arquitectura
 
+[Ver diagrama sin controles encima (SVG)](https://raw.githubusercontent.com/LGaedo/sellerbot-showcase/main/docs/agent-flow-es.svg)
+
+Azul: agentes · Verde: RAG y herramientas · Morado: backend y datos · Ámbar: evaluaciones
+
 ```mermaid
-flowchart LR
+flowchart TB
     C["Cliente"] --> O["FastAPI · orquestador de la conversación"]
     O -->|"Mensaje, carrito y opciones pendientes"| P["Seller Planner · LLM de OpenAI + Agents SDK"]
     P <-->|"Llamadas del SDK y resultados"| T["Herramientas de catálogo y stock"]
     T --> H["Recuperación híbrida · RAG de catálogo"]
-    H --> D
+    H --> D[("PostgreSQL")]
     P -->|"Acción propuesta"| V["Carrier y backend · validan reglas de venta"]
-    T --> D[("PostgreSQL")]
+    T --> D
     V -->|"Lectura o escritura según corresponda"| D
     V --> R["Prepara la respuesta con datos verificados"]
     R -->|"Si requiere revisión"| G["Guardian · revisa la respuesta"]
     G -->|"Aprueba o pide una corrección"| O
     R -->|"Si no requiere revisión"| O
     O -->|"Respuesta"| C
+    E["Evaluaciones · conversaciones con el modelo real"] -.->|"Comprueban carrito y pedido"| D
+    classDef agent fill:#dbeafe,stroke:#1d4ed8,color:#0f172a,stroke-width:2px
+    classDef rag fill:#dcfce7,stroke:#15803d,color:#0f172a,stroke-width:2px
+    classDef evals fill:#fef3c7,stroke:#a16207,color:#0f172a,stroke-width:2px
+    classDef backend fill:#ede9fe,stroke:#6d28d9,color:#0f172a,stroke-width:2px
+    classDef edge fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-width:2px
+    class P,G agent
+    class T,H rag
+    class E evals
+    class V,D backend
+    class C,O,R edge
 ```
 
 Seller Planner interpreta la intención del cliente. Guardian revisa la respuesta cuando corresponde; no es otro agente de compra. Carrier es código determinista del backend, no un modelo. El backend controla el carrito y es el único que puede guardar un pedido.
