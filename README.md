@@ -2,11 +2,11 @@
 
 <a name="english"></a>
 
-# SellerBot: Conversational Commerce Pilot
+# SellerBot: Conversational Commerce in Development
 
-SellerBot is a working pilot for small retailers. A shopper can find products, change quantities and confirm an order in a conversation. The language model interprets the request; the backend validates every change and decides what gets saved.
+SellerBot is a conversational commerce system in development for small retailers. A shopper can find products, change quantities and confirm an order in a conversation. The language model interprets the request; the backend validates every change and decides what gets saved.
 
-**Status:** End-to-end purchase flows have been tested in a local pilot with a real OpenAI model and a PostgreSQL test database. This is not a production deployment. This repository contains public documentation only; the implementation and prompts remain private.
+**Status:** End-to-end purchase flows have been tested in a local environment with a real OpenAI model and a PostgreSQL test database. The pilot with retailers has not yet begun. This is not a production deployment. This repository contains public documentation only; the implementation and prompts remain private.
 
 ## AI stack and agent flow
 
@@ -80,7 +80,7 @@ These are verified test scenarios, not a claim that every conversation is reliab
 | Testing | pytest, Vitest, React Testing Library, live-model conversation runs, targeted regression tests and PostgreSQL state checks |
 | Development workflow | Git and GitHub pull requests, Codex and Claude Code for AI-assisted development, separate review and test verification |
 
-The architecture separates the chat channel from the ordering flow. The pilot focuses on getting the sale right end to end; WhatsApp is not a requirement for the demonstrated purchase flow.
+The architecture separates the chat channel from the ordering flow. The development focuses on getting the sale right end to end; WhatsApp is not a requirement for the demonstrated purchase flow.
 
 No private source code, prompts, credentials, customer data, or internal traces are included.
 
@@ -88,11 +88,11 @@ No private source code, prompts, credentials, customer data, or internal traces 
 
 <a name="espanol"></a>
 
-# SellerBot: piloto de comercio conversacional
+# SellerBot: comercio conversacional en desarrollo
 
-SellerBot es un piloto funcional para pequeños comercios. Un cliente puede buscar productos, cambiar cantidades y confirmar un pedido en una conversación. El modelo interpreta lo que pide; el backend valida cada cambio y decide qué se guarda.
+SellerBot es un sistema de comercio conversacional en desarrollo para pequeños comercios. Un cliente puede buscar productos, cambiar cantidades y confirmar un pedido en una conversación. El modelo interpreta lo que pide; el backend valida cada cambio y decide qué se guarda.
 
-**Estado:** Probé recorridos de compra de punta a punta en un piloto local, con un modelo de OpenAI y una base PostgreSQL de pruebas. No es un despliegue en producción. Este repositorio solo contiene documentación pública; la implementación y los prompts son privados.
+**Estado:** Ya probamos recorridos de compra de punta a punta en un entorno local, con un modelo de OpenAI y una base PostgreSQL de pruebas. El piloto con comercios aún no ha comenzado. No es un despliegue en producción. Este repositorio solo contiene documentación pública; la implementación y los prompts son privados.
 
 ## Stack de IA y flujo de agentes
 
@@ -166,6 +166,6 @@ Son casos verificados, no una garantía para todas las conversaciones. Sigue en 
 | Pruebas | pytest, Vitest, React Testing Library, conversaciones con un modelo real, regresiones y comprobaciones en PostgreSQL |
 | Flujo de desarrollo | Git y pull requests de GitHub, Codex y Claude Code para desarrollo asistido por IA, revisión separada y verificación de pruebas |
 
-La arquitectura separa el canal de chat del flujo de compra. El piloto se enfoca en completar bien una venta de punta a punta; el recorrido demostrado no depende de WhatsApp.
+La arquitectura separa el canal de chat del flujo de compra. El desarrollo se enfoca en completar bien una venta de punta a punta; el recorrido demostrado no depende de WhatsApp.
 
 No se incluyen código privado, prompts, credenciales, datos de clientes ni trazas internas.
