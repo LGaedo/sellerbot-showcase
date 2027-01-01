@@ -11,7 +11,7 @@ SellerBot is a conversational commerce system in development for small retailers
 ## AI stack and agent flow
 
 - **LLM and runtime:** Seller Planner uses a configurable model/provider adapter. The normal tool loop is native; an OpenAI Agents SDK integration is available for selected configurations. DeepSeek Flash and Kimi have also been evaluated through provider-specific adapters. The backend supplies versioned instructions and the current conversation state: the message, cart and pending choices.
-- **Tool calling and catalog RAG:** The Planner can call catalog and stock tools. The optional hybrid retriever uses lexical and catalog signals for direct matches and semantic vector retrieval when needed. The new hybrid capability is integrated but remains disabled by default pending rollout validation. The model uses the retrieved evidence rather than memorizing a store's products. Catalog matches do not by themselves authorize a cart change.
+- **Tool calling and catalog RAG:** The Planner can call catalog and stock tools. The catalog RAG uses hash-based and lexical retrieval as its baseline. When evidence is insufficient, the optional hybrid retriever may consult a semantic embedding index and return grounded suggestions or request clarification; a semantic candidate never automatically becomes a cart item. The new hybrid capability is integrated but remains disabled by default pending rollout validation. The model uses the retrieved evidence rather than memorizing a store's products. Catalog matches do not by themselves authorize a cart change.
 - **Agent roles and safeguards:** Seller Planner interprets and proposes; Guardian reviews the response when required. Carrier is deterministic code that checks proposed changes. The backend controls pricing, stock, confirmation and order persistence.
 - **AI evaluation:** Conversations are tested with a live model, then checked against actual cart and order state in PostgreSQL. The tests measure behavior, not exact wording.
 
@@ -27,8 +27,15 @@ flowchart TB
     O --> GI["Guardian · input check"]
     GI -->|"Message, current cart and pending choices"| P["Seller Planner · configurable LLM"]
     P <-->|"Tool calls and results"| T["Catalog and stock tools"]
-    T --> H["Catalog retrieval · optional semantic fallback"]
+    T --> H["Catalog RAG · hash and lexical retrieval"]
+    H --> J{"Sufficient catalog evidence?"}
+    J -->|Yes| A["Evidence, suggestions or clarification"]
+    J -->|No; optional fallback enabled| S["Semantic vector search · embeddings"]
+    S --> A
+    J -->|No; fallback disabled| A
+    A --> T
     H --> D[("PostgreSQL")]
+    S --> D
     P -->|"Proposed action"| V["Carrier and backend · validate commercial rules"]
     T --> D
     V -->|"Read or write only as permitted"| D
@@ -44,7 +51,7 @@ flowchart TB
     classDef backend fill:#ede9fe,stroke:#6d28d9,color:#0f172a,stroke-width:2px
     classDef edge fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-width:2px
     class P,G,GI agent
-    class T,H rag
+    class T,H,J,S,A rag
     class E evals
     class V,D backend
     class C,O,R edge
@@ -100,7 +107,7 @@ SellerBot es un sistema de comercio conversacional en desarrollo para pequeños 
 ## Stack de IA y flujo de agentes
 
 - **LLM y ejecución:** Seller Planner utiliza un adaptador configurable de modelo y proveedor. El ciclo de herramientas habitual es nativo; existe una integración con OpenAI Agents SDK para configuraciones específicas. También se han evaluado adaptadores de DeepSeek Flash y Kimi. El backend le pasa instrucciones versionadas y el estado del turno: mensaje, carrito y opciones pendientes.
-- **Herramientas y RAG de catálogo:** Planner puede consultar catálogo y stock. El recuperador híbrido opcional usa coincidencias de texto y datos del catálogo para búsquedas directas, y recuperación vectorial semántica cuando se necesita. La nueva capacidad híbrida está integrada, pero sigue desactivada por defecto mientras se valida su activación. El modelo usa los resultados; no tiene que memorizar los productos de la tienda. Encontrar un producto no autoriza por sí solo un cambio al carrito.
+- **Herramientas y RAG de catálogo:** Planner puede consultar catálogo y stock. El RAG de catálogo usa búsqueda por hash y señales léxicas como base. Cuando falta evidencia, el recuperador híbrido opcional puede consultar un índice de embeddings y devolver sugerencias fundamentadas o pedir aclaración; un candidato semántico nunca se agrega automáticamente al carrito. La nueva capacidad híbrida está integrada, pero sigue desactivada por defecto mientras se valida su activación. El modelo usa los resultados; no tiene que memorizar los productos de la tienda. Encontrar un producto no autoriza por sí solo un cambio al carrito.
 - **Agentes y controles:** Seller Planner interpreta y propone; Guardian revisa la respuesta cuando corresponde. Carrier es código determinista que valida las propuestas. El backend controla precios, stock, confirmación y guardado del pedido.
 - **Evaluación de IA:** Las conversaciones se prueban con un modelo real y se comprueba el estado del carrito y del pedido en PostgreSQL. Se evalúa el comportamiento, no una frase exacta.
 
@@ -116,8 +123,15 @@ flowchart TB
     O --> GI["Guardian · control de entrada"]
     GI -->|"Mensaje, carrito y opciones pendientes"| P["Seller Planner · LLM configurable"]
     P <-->|"Llamadas a herramientas y resultados"| T["Herramientas de catálogo y stock"]
-    T --> H["Recuperador de catálogo · refuerzo semántico opcional"]
+    T --> H["RAG de catálogo · búsqueda hash y léxica"]
+    H --> J{"¿Evidencia suficiente?"}
+    J -->|Sí| A["Evidencia, sugerencias o aclaración"]
+    J -->|No; refuerzo opcional activo| S["Búsqueda vectorial semántica · embeddings"]
+    S --> A
+    J -->|No; refuerzo desactivado| A
+    A --> T
     H --> D[("PostgreSQL")]
+    S --> D
     P -->|"Acción propuesta"| V["Carrier y backend · validan reglas de venta"]
     T --> D
     V -->|"Lectura o escritura según corresponda"| D
@@ -133,7 +147,7 @@ flowchart TB
     classDef backend fill:#ede9fe,stroke:#6d28d9,color:#0f172a,stroke-width:2px
     classDef edge fill:#f1f5f9,stroke:#475569,color:#0f172a,stroke-width:2px
     class P,G,GI agent
-    class T,H rag
+    class T,H,J,S,A rag
     class E evals
     class V,D backend
     class C,O,R edge
