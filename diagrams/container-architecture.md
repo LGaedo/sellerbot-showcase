@@ -1,34 +1,39 @@
-flowchart LR
-    subgraph External
-        WhatsApp[WhatsApp Customer]
-        Twilio[Twilio API]
-        OpenAI[OpenAI API]
-    end
+# Modular backend / Backend modular
 
-    subgraph Backend[SellerBot Backend]
-        Webhook[FastAPI Webhook Layer]
-        OrderFlow[Order Flow Service]
-        ProductValidation[Product Validation Service]
-        CustomerService[Customer Service]
-        AIService[AI Integration Service]
-        WhatsAppProvider[WhatsApp Provider Adapter]
-        I18N[i18n Message Service]
-    end
+A conceptual map of the consolidated architecture, not a disclosure of the private source tree. The backend is a modular monolith (not a claim of independently deployed microservices).
 
-    subgraph Persistence
-        DB[(PostgreSQL)]
+```mermaid
+flowchart TB
+    Channel[Chat or test panel] --> Inbound[Channel adapters / FastAPI]
+    subgraph Product[Conversational sales / Ventas conversacionales]
+        Intake[Input guard]
+        Flow[Conversation orchestrator]
+        Planner[Seller Planner]
+        Guard[Guardian output review]
+        Checkout[Checkout and optional response composition]
+        Intake --> Flow --> Planner
+        Planner --> Checkout --> Guard
     end
+    Inbound --> Intake
+    Planner <-->|Read only| Retrieval[Catalog tools and optional hybrid retrieval]
+    Planner <-.-> Providers[Configurable model providers]
+    Guard <-.-> Providers
+    subgraph Shared[Shared commerce / Comercio compartido]
+        Rules[Deterministic validation and amount calculation]
+        Persist[Persistence ports and adapters]
+        Rules --> Persist
+    end
+    Checkout --> Rules
+    Formal[Separate formal quote-to-order product] --> Rules
+    Retrieval --> DB[(PostgreSQL)]
+    Persist --> DB
+    Guard --> Inbound
+    Checkout -->|No review needed| Inbound
+    Bootstrap[Bootstrap / composition] -.-> Product
+    Bootstrap -.-> Shared
+```
 
-    WhatsApp --> Twilio
-    Twilio --> Webhook
-    Webhook --> OrderFlow
-    OrderFlow --> AIService
-    AIService --> OpenAI
-    OrderFlow --> ProductValidation
-    OrderFlow --> CustomerService
-    OrderFlow --> I18N
-    ProductValidation --> DB
-    CustomerService --> DB
-    OrderFlow --> DB
-    OrderFlow --> WhatsAppProvider
-    WhatsAppProvider --> Twilio
+- Product boundaries separate conversational sales from formal quote conversion.
+- Shared commercial rules own pricing, quantities, stock and order invariants.
+- Technical adapters connect channels, models and persistence without transferring commercial authority to an LLM.
+- Local automated architecture checks and independent review protect module boundaries; deployment is not yet production.

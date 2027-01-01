@@ -1,15 +1,13 @@
-flowchart TD
-    Internet[Internet]
-    Twilio[Twilio Webhook]
-    EC2[Amazon EC2 - Dockerized FastAPI App]
-    Aurora[(Amazon Aurora PostgreSQL)]
-    Secrets[AWS Secrets Manager / SSM Parameter Store]
-    Logs[Amazon CloudWatch Logs]
-    OpenAI[OpenAI API]
+# AWS deployment (illustrative target)
 
-    Internet --> Twilio
-    Twilio --> EC2
-    EC2 --> Aurora
-    EC2 --> Secrets
-    EC2 --> Logs
-    EC2 --> OpenAI
+This diagram is a possible hosting topology, not a live deployment or a cost/availability claim.
+
+```mermaid
+flowchart TD
+    Internet[Chat or web channel] --> Edge[Channel or API endpoint]
+    Edge --> App[Containerized FastAPI modular backend]
+    App --> DB[(Managed PostgreSQL)]
+    App --> Secrets[Managed secrets]
+    App --> Logs[Monitoring and logs]
+    App --> Models[External model providers]
+```

@@ -1,20 +1,20 @@
-# System Context Diagram
+# System context / Contexto del sistema
+
+Conceptual development architecture; not an assertion of a production deployment.
 
 ```mermaid
 flowchart TD
-    Customer[Customer]
-    Business[Business Owner / Operator]
-    SellerBot[SellerBot Platform]
-    Twilio[Twilio WhatsApp API]
-    OpenAI[OpenAI GPT API]
-    PostgreSQL[(PostgreSQL Database)]
-    AWS[AWS Infrastructure]
-
-    Customer -->|Sends orders via WhatsApp| Twilio
-    Twilio -->|Webhook events| SellerBot
-    SellerBot -->|AI-assisted interpretation| OpenAI
-    SellerBot -->|Stores orders, customers, products| PostgreSQL
-    SellerBot -->|Sends replies| Twilio
-    Business -->|Manages catalog and receives orders| SellerBot
-    SellerBot -->|Deployable on| AWS
+    Customer[Customer / Cliente]
+    Business[Retail operator / Comercio]
+    Channel[Chat channel adapter / Adaptador de canal]
+    SellerBot[SellerBot modular backend]
+    Models[Configurable model providers]
+    PostgreSQL[(PostgreSQL)]
+    Customer <-->|Conversation| Channel
+    Channel <-->|Messages and replies| SellerBot
+    Business -->|Catalog and orders| SellerBot
+    SellerBot <-->|Interpretation and policy review| Models
+    SellerBot <-->|Verified data and transactions| PostgreSQL
 ```
+
+The ordering workflow can be tested locally without a live WhatsApp channel. Model proposals do not authorize transactions.

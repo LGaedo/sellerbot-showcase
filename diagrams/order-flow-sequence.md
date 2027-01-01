@@ -1,37 +1,36 @@
-# Order Flow Sequence Diagram
+# Order flow sequence / Flujo de un pedido
 
 ```mermaid
 sequenceDiagram
-    participant Customer as Customer
-    participant WhatsApp as WhatsApp / Twilio
-    participant API as FastAPI Webhook
-    participant Flow as Order Flow Service
-    participant AI as OpenAI Integration
-    participant Catalog as Product Catalog Service
-    participant DB as PostgreSQL
-
-    Customer->>WhatsApp: Sends natural language order
-    WhatsApp->>API: Delivers webhook event
-    API->>Flow: Starts order analysis
-
-    Flow->>AI: Extracts structured order intent
-    AI-->>Flow: Returns parsed products, quantities and delivery intent
-
-    Flow->>Catalog: Validates requested products
-    Catalog->>DB: Queries business catalog
-    DB-->>Catalog: Returns matching products
-    Catalog-->>Flow: Returns valid, invalid and suggested products
-
-    alt Missing delivery information
-        Flow-->>Customer: Requests delivery type or address
-    else Order ready for preview
-        Flow-->>Customer: Sends order preview for confirmation
+    participant C as Customer
+    participant O as Channel and orchestrator
+    participant G as Guardian
+    participant P as Planner
+    participant T as Catalog tools
+    participant B as Deterministic backend
+    participant D as PostgreSQL
+    C->>O: Ask for products or change cart
+    O->>G: Check input
+    O->>D: Read saved cart and pending choices
+    O->>P: Message and current state
+    P->>T: Search catalog without mutation
+    T->>D: Retrieve verified data
+    T-->>P: Matching candidates
+    P->>B: Propose action and quantities
+    B->>D: Validate catalog, calculate totals, persist permitted draft
+    alt Genuine ambiguity
+        B-->>O: Present verified alternatives, ask customer
+    else Resolved selection
+        B-->>O: Cart summary and verified total
     end
-
-    Customer->>WhatsApp: Confirms order
-    WhatsApp->>API: Delivers confirmation webhook
-    API->>Flow: Confirms order
-
-    Flow->>DB: Persists confirmed order
-    Flow-->>Customer: Sends final confirmation message
+    O->>G: Review output when required
+    O-->>C: Reply
+    C->>O: Explicitly confirm current order
+    O->>B: Confirm current proposal
+    B->>D: Validate and persist idempotently
+    D-->>B: Same order for repeated confirmation
+    B-->>O: Order ID and verified total
+    O-->>C: Confirmation
 ```
+
+Only backend code can authorize and persist commercial state. Informational queries and hypothetical changes do not change the actual order.
